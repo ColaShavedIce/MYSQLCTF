@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh_TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL CTF</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            user-select: none;   
+        }
+        body{
+            background-image: url(https://th.bing.com/th/id/R.865f1393c8d0a138a104a8254033f03b?rik=on0ziBiD4t6eqQ&riu=http%3a%2f%2fwallpapercave.com%2fwp%2fEcuXj4O.jpg&ehk=iDDHE%2bIImQ2X8WPJn2I9ox4tvmW2yVpZwY452wBGOLw%3d&risl=&pid=ImgRaw&r=0);
+            background-size: cover;
+
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        h1{
+            margin: 15px;
+        }
+        p{
+            margin: 50px;
+        }
+        header{
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        nav{
+            display: flex;
+            position: fixed;    
+            justify-content: center;
+            align-items: center;
+            width: 50%;
+            background-color: rgba(44, 44, 44, 0);
+            border-radius: 360px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            transition: 0.5s;
+            margin: 20px;
+        }
+        nav:hover{
+            transform: scale(1.01);
+        }
+        input{
+            width: 40%;
+            padding: 10px;
+            font-size: 14px;
+            color: #e0e0e0;
+            background: #1e1e1e00;
+            border: 1px solid #555;
+            border-radius: 4px;
+            outline: none;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px;
+        }
+        input:hover{
+            box-shadow: 0 10px 10px rgba(0, 0, 0, 0.25);
+        }
+        button{
+            width: 5%;
+            padding: 10px;
+            font-size: 14px;
+            color: #e0e0e0;
+            background: #1e1e1e00;
+            border: 1px solid #555;
+            border-radius: 4px;
+            outline: none;
+            transition: 0.3s;
+            justify-content: center;
+            align-items: center;
+            display: flex;
+        }
+        button:hover{
+            box-shadow: 0 10px 10px rgba(0, 0, 0, 0.25);
+        }
+        img{
+            height: 200px;
+            border-radius: 360px;
+        }
+        main{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            width: 100%;
+            height: 100vh;
+        }
+        footer{
+            background-color: rgba(255, 255, 255, 0);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            z-index: 999;
+            height: 10vh;
+            color: rgba(255, 255, 255, 0.719);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <input type="text" id="input" pattern="[^;]+" title="不允許輸入分號">
+            <button onclick="cola()">
+                輸入
+            </button>
+        </nav>
+    </header>
+    <main>
+        <h1 id="name" style="color: white;">! 使用提示 !</h1>
+        <p id="id" style="color:white;">
+            嘗試使用SQL注入來獲取flag
+            <br>
+            如果我說的還不夠明確你可以試試看輸入"1"或著其他數字
+            <br>
+            查詢語法: SELECT * FROM users WHERE id = '{輸入內容}'
+            <br> 
+            !! FLAG格式是FLAG{} !! 
+            <br> 
+            !! 不允許輸入分號 ; !!
+            <br>
+            FLAG會存放在哪呢? id url username?
+            <br>
+            我能說的就這麼多了 自己加油吧!
+        </p>
+        <img src="" id="img">
+    </main>
+    <footer>
+        <h2>
+            Made by Cola_ShavedIce 2025
+        </h2>
+    </footer>
+</body>
+<!--更改javascript是沒用的 請不要更改 限制;是有原因的(我懶得寫後端限制) 請裝作它是後端限制謝謝-->
+<script>
+    function cola(){
+        const value = document.getElementById('input').value;
+        if (value.includes(";")) 
+            { 
+                alert("不允許輸入;"); 
+            } 
+        else { 
+        fetch(
+            '/input', 
+            { method: "POST", 
+            headers: { "Content-Type": "application/json" }, 
+            body: JSON.stringify({ "username": value }) }) 
+            .then(response => response.json()) 
+            .then(data => { document.getElementById("id").innerText = "ID: " + data.id; 
+            document.getElementById("name").innerText = "UserNAME: " + data.name;
+            document.getElementById("img").src = data.url;
+         }) 
+         .catch(
+            err => { console.error(err);
+            document.getElementById("id").innerText = "ERROR";
+             document.getElementById("name").innerText = "ERROR";
+              document.getElementById("img").src = "ERROR"; 
+            }
+        ); 
+        }
+    }
+</script>
+<!--Made By Cola_ShavedIce-->
+</html>
